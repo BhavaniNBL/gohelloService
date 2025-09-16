@@ -1,0 +1,36 @@
+name: Go CI/CD
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: '1.22'
+
+    - name: Download dependencies
+      run: go mod tidy
+
+    - name: Run Tests
+      run: go test ./... -v
+
+    - name: Build Docker image
+      run: docker build -t hello-service:latest .
+
+    # Optionally, push to Docker Hub or GitHub Container Registry
+    # - name: Push Docker Image
+    #   uses: docker/build-push-action@v5
+    #   with:
+    #     push: true
+    #     tags: user/hello-service:latest
